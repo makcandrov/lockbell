@@ -1,10 +1,9 @@
 [package]
 name = "lockbell"
-version = "0.3.0"
+version = "0.3.1"
 edition = "2024"
-rust-version = "1.95"
+rust-version = "1.100"
 repository = "https://github.com/makcandrov/lockbell"
-homepage = "https://github.com/makcandrov/lockbell"
 documentation = "https://docs.rs/lockbell"
 description = "An RwLock that rings back when contention clears."
 license = "MIT OR Apache-2.0"

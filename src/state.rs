@@ -146,18 +146,3 @@ fn discard_panic(payload: Box<dyn std::any::Any + Send>) {
         forget(secondary);
     }
 }
-
-/// Calls `f`; if `f` panics, runs `on_panic` before the panic propagates.
-pub(crate) fn catch_panic<T>(f: impl FnOnce() -> T, on_panic: impl FnOnce()) -> T {
-    struct Guard<F: FnOnce()>(Option<F>);
-    impl<F: FnOnce()> Drop for Guard<F> {
-        fn drop(&mut self) {
-            self.0.take().unwrap()()
-        }
-    }
-
-    let guard = Guard(Some(on_panic));
-    let res = f();
-    forget(guard);
-    res
-}

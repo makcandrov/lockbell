@@ -1,10 +1,13 @@
 //! The raw lock that rings the bell.
 
-use std::{fmt::Debug, mem::take};
+use std::{
+    fmt::Debug,
+    mem::{DropGuard, forget, take},
+};
 
 use parking_lot::lock_api::RawRwLock;
 
-use crate::state::{LockState, catch_panic, drain_and_run};
+use crate::state::{LockState, drain_and_run};
 #[cfg(test)]
 use crate::tests::hooks;
 
@@ -364,4 +367,12 @@ impl<R: RawRwLock> RawRwLockBell<R> {
             None
         }
     }
+}
+
+/// Calls `f`; if `f` panics, runs `on_panic` before the panic propagates.
+fn catch_panic<T>(f: impl FnOnce() -> T, on_panic: impl FnOnce()) -> T {
+    let guard = DropGuard::new((), |()| on_panic());
+    let res = f();
+    forget(guard);
+    res
 }
