@@ -2,7 +2,7 @@
 
 use std::{
     fmt::Debug,
-    mem::{DropGuard, forget, take},
+    mem::{DropGuard, take},
 };
 
 use parking_lot::lock_api::RawRwLock;
@@ -373,6 +373,6 @@ impl<R: RawRwLock> RawRwLockBell<R> {
 fn catch_panic<T>(f: impl FnOnce() -> T, on_panic: impl FnOnce()) -> T {
     let guard = DropGuard::new((), |()| on_panic());
     let res = f();
-    forget(guard);
+    DropGuard::dismiss(guard);
     res
 }
